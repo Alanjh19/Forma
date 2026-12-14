@@ -29,8 +29,9 @@ class Profile extends StatelessWidget {
               onPressed: () async {
                 if (!form.currentState!.validate()) return;
                 form.currentState!.save();
-                if (await store.rename(name) && context.mounted)
+                if (await store.rename(name) && context.mounted) {
                   Navigator.pop(context);
+                }
               },
               child: const Text('Guardar'),
             ),

@@ -59,27 +59,30 @@ class _LiveCameraState extends State<LiveCamera> {
             ),
           );
           final poses = await detector.processImage(input);
-          if (mounted)
+          if (mounted) {
             widget.onAngle(
               poses.isEmpty ? null : jointAngle(poses.first, widget.exercise),
             );
+          }
         } catch (e) {
-          if (mounted)
+          if (mounted) {
             setState(
               () =>
                   error = 'No se pudo analizar la imagen. Usa el modo manual.',
             );
+          }
         } finally {
           busy = false;
         }
       });
       if (mounted) setState(() {});
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => error =
               'Cámara no disponible. Revisa el permiso o usa el modo manual.',
         );
+      }
     }
   }
 
@@ -93,8 +96,9 @@ class _LiveCameraState extends State<LiveCamera> {
   @override
   Widget build(BuildContext context) {
     if (error != null) return Center(child: Text(error!));
-    if (camera?.value.isInitialized != true)
+    if (camera?.value.isInitialized != true) {
       return const Center(child: CircularProgressIndicator());
+    }
     return Center(child: CameraPreview(camera!));
   }
 }
