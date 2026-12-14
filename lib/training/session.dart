@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../catalog/exercise.dart';
+import '../catalog/entry.dart';
 import '../history/store.dart';
 import 'counter.dart';
 import 'live_camera.dart';
 
 class Session extends StatefulWidget {
   const Session(this.exercise, this.store, {super.key});
-  final Exercise exercise;
+  final Entry exercise;
   final Store store;
   @override
   State<Session> createState() => _SessionState();
 }
 
 class _SessionState extends State<Session> {
-  late final count = Counter(widget.exercise);
+  late final count = Counter(widget.exercise.tracker);
   bool manual = true, saving = false;
   String cue = 'Colócate de perfil';
   void receive(double? angle) {
@@ -74,24 +74,25 @@ class _SessionState extends State<Session> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: true, label: Text('Manual')),
-              ButtonSegment(value: false, label: Text('Cámara')),
-            ],
-            selected: {manual},
-            onSelectionChanged: count.reps > 0 || saving
-                ? null
-                : (v) => setState(() {
-                    manual = v.first;
-                    count.sample(null);
-                  }),
-          ),
+          if (widget.exercise.tracker != null)
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: true, label: Text('Manual')),
+                ButtonSegment(value: false, label: Text('Cámara')),
+              ],
+              selected: {manual},
+              onSelectionChanged: count.reps > 0 || saving
+                  ? null
+                  : (v) => setState(() {
+                      manual = v.first;
+                      count.sample(null);
+                    }),
+            ),
           const SizedBox(height: 16),
           if (!manual) ...[
             SizedBox(
               height: MediaQuery.sizeOf(context).height * .39,
-              child: LiveCamera(widget.exercise, receive),
+              child: LiveCamera(widget.exercise.tracker!, receive),
             ),
             Text(cue, textAlign: TextAlign.center),
             const Text(

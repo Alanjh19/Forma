@@ -88,3 +88,9 @@ Grabar un video de **3 a 5 minutos** que muestre lo siguiente.
 - [ ] Funcionalidades principales.
 - [ ] Almacenamiento o consumo de una API.
 - [ ] Explicación breve del código.
+
+## Catálogo ilustrado
+
+[Exercise data by RepDB (repdb.co)](https://repdb.co) · [Licencia de uso](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md).
+
+Ejecuta `python3 tool/catalog.py` antes de compilar o probar por primera vez. El script descarga las ilustraciones para uso dentro de la app. Git excluye los datos generados. Con un emulador activo, `bash tool/run_android.sh` prepara el catálogo e instala la app.

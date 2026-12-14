@@ -4,11 +4,13 @@ enum Phase { ready, bend, extend }
 
 class Counter {
   Counter(this.exercise);
-  final Exercise exercise;
+  final Exercise? exercise;
   Phase phase = Phase.ready;
   int reps = 0;
   int stable = 0;
   String sample(double? angle) {
+    final exercise = this.exercise;
+    if (exercise == null) return "Modo manual";
     if (angle == null || !angle.isFinite) {
       phase = Phase.ready;
       stable = 0;

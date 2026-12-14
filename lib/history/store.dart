@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../catalog/exercise.dart';
+import '../catalog/entry.dart';
 
 class Store {
   Store(this.db);
@@ -8,7 +8,7 @@ class Store {
   String get name => db.getString('name') ?? '';
   Future<bool> rename(String value) => db.setString('name', value);
   List<String> get sessions => db.getStringList('sessions') ?? [];
-  Future<bool> save(Exercise e, int reps, bool manual) {
+  Future<bool> save(Entry e, int reps, bool manual) {
     final date = DateTime.now().toString().substring(0, 16);
     return db.setStringList('sessions', [
       '${e.title} · $reps rep.\n$date · ${manual ? "Manual" : "Cámara"}',
