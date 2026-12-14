@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:forma/catalog/entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma/main.dart';
 import 'package:forma/catalog/exercise.dart';
@@ -6,6 +10,18 @@ import 'package:forma/history/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('Catálogo local y correspondencia con la cámara', () {
+    final data = jsonDecode(
+      File('assets/exercises/index.json').readAsStringSync(),
+    ) as List;
+    final entries = data.map((row) => Entry(row)).toList();
+    expect(entries.map((e) => e.id).toSet(), hasLength(415));
+    expect(entries.expand((e) => e.images), hasLength(796));
+    expect(
+      entries.map((e) => e.tracker).whereType<Exercise>(),
+      unorderedEquals(Exercise.values),
+    );
+  });
   for (final exercise in Exercise.values) {
     test(exercise.name, () {
       final c = Counter(exercise);
@@ -41,6 +57,13 @@ void main() {
       'Volver al inicio',
       'Historial',
     ]) {
+      if (text == 'Empezar serie') {
+        await t.tap(find.byTooltip('Pausar'));
+        await t.pump();
+        await t.tap(find.byTooltip('Siguiente'));
+        await t.pump();
+        expect(find.text('Final · 2/2'), findsOneWidget);
+      }
       await t.tap(find.text(text));
       if (text == "Elegir ejercicio") {
         await t.pump();

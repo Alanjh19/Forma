@@ -91,6 +91,6 @@ Grabar un video de **3 a 5 minutos** que muestre lo siguiente.
 
 ## Catálogo ilustrado
 
-[Exercise data by RepDB (repdb.co)](https://repdb.co) · [Licencia de uso](https://github.com/RepDB/exercise-dataset/blob/main/LICENSE-DATA.md).
+[Exercise Images de Marvin Nazari](https://github.com/MarvinNazari/exercise-images) · CC0 1.0. Las ilustraciones generadas con IA no han sido validadas por un entrenador. La reproducción alterna las posiciones disponibles.
 
 Ejecuta `python3 tool/catalog.py` antes de compilar o probar por primera vez. El script descarga las ilustraciones para uso dentro de la app. Git excluye los datos generados. Con un emulador activo, `bash tool/run_android.sh` prepara el catálogo e instala la app.

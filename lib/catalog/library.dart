@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../history/store.dart';
 import '../training/session.dart';
 import 'entry.dart';
+import 'sequence.dart';
 
 class Library extends StatefulWidget {
   const Library(this.store, {super.key});
@@ -131,7 +132,7 @@ class Detail extends StatelessWidget {
   final Store store;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(e.group)),
+    appBar: AppBar(title: const Text('Ejercicio')),
     bottomNavigationBar: SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -149,25 +150,14 @@ class Detail extends StatelessWidget {
       children: [
         Text(e.name, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            for (final (i, path) in e.images.indexed)
-              Expanded(
-                child: Column(
-                  children: [
-                    InteractiveViewer(
-                      child: Image.asset(
-                        path,
-                        semanticLabel: e.name,
-                        height: e.images.length == 1 ? 260 : null,
-                      ),
-                    ),
-                    if (e.images.length > 1)
-                      Text(i == 0 ? 'Inicio' : 'Posición final'),
-                  ],
-                ),
-              ),
-          ],
+        Sequence(e),
+        const SizedBox(height: 10),
+        Text(
+          e.group,
+          style: const TextStyle(
+            color: Color(0xffad212c),
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 20),
         Text(
@@ -175,20 +165,8 @@ class Detail extends StatelessWidget {
               ? 'Registro manual'
               : 'Registro manual o con cámara',
         ),
-        if (e.steps.isNotEmpty)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: const Text('Ver instrucciones'),
-            children: [
-              for (final (i, step) in e.steps.indexed)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Text('${i + 1}'),
-                  title: Text(step),
-                ),
-            ],
-          ),
-        const Text('Ilustraciones de RepDB · repdb.co'),
+        const SizedBox(height: 8),
+        const Text('Ilustraciones generadas con IA sin revisión profesional.'),
       ],
     ),
   );

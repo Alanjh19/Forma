@@ -1,38 +1,42 @@
-"""Prepare RepDB free in-app assets only. https://repdb.co"""
+"""Bundle MarvinNazari/exercise-images (CC0) for offline use."""
 import json
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlretrieve
 from zipfile import ZipFile
-import sys
 
-revision = '240f80216db18050f19d9cd8402ca126476d2b96'
-folder = Path(__file__).resolve().parents[1] / 'assets' / 'repdb'
+revision = '2786aefa4b36a08faeca8114e0d1eb0af3ef6732'
+tool = Path(__file__).resolve().parent
+folder = tool.parent / 'assets' / 'exercises'
 folder.mkdir(parents=True, exist_ok=True)
-groups = dict(full_body='Cuerpo completo', chest='Pecho', core='Abdomen',
-              lower_legs='Pantorrillas', upper_arms='Brazos', upper_legs='Piernas',
-              shoulders='Hombros', lower_arms='Antebrazos', back='Espalda')
-featured = ['bodyweight-squat', 'bicep-curl', 'push-up', 'pull-up', 'dips', 'squat']
+names = json.loads((tool / 'names_es.json').read_text(encoding='utf8'))
+muscles = dict(glutes='Glúteos', quads='Cuádriceps', core='Abdomen',
+               triceps='Tríceps', shoulders='Hombros', chest='Pecho', lats='Dorsales',
+               back='Espalda', hamstrings='Isquiotibiales', biceps='Bíceps',
+               obliques='Oblicuos', traps='Trapecios', calves='Pantorrillas',
+               forearms='Antebrazos', lower_back='Lumbares', neck='Cuello', tibialis='Tibial')
+featured = ['bodyweight-squat', 'biceps-curl', 'push-up', 'pull-up', 'dips', 'squat']
 with TemporaryDirectory() as temp:
     archive = Path(temp) / 'source.zip'
     if len(sys.argv)>1:
         archive = Path(sys.argv[1])
     else:
-        urlretrieve(f'https://codeload.github.com/RepDB/exercise-dataset/zip/{revision}', archive)
+        urlretrieve(f'https://codeload.github.com/MarvinNazari/exercise-images/zip/{revision}', archive)
     with ZipFile(archive) as source:
-        root = f'exercise-dataset-{revision}/'
+        root = f'exercise-images-{revision}/'
         entries = json.loads(source.read(root+'exercises.json'))['exercises']
         rows = []
         for item in entries:
+            key = item['id']
             images = []
-            for path in item['images']['flat'].values():
-                name = Path(path).name
-                (folder/name).write_bytes(source.read(root+path))
+            for frame in item['frames']:
+                name = f'{key}-{frame}.webp'
+                (folder/name).write_bytes(source.read(root+item['images'][frame]))
                 images.append(name)
-            equipment = item.get('equipment')
-            cal = (item['is_bodyweight'] and item['category'] != 'stretching') or equipment in ('pull_up_bar','rings','dip_station')
-            rows.append(dict(id=item['id'], name=item['name_es'], group=groups[item['body_part']],
-                             steps=item['instructions_es'], images=images, cal=cal, gym=bool(equipment)))
+            group = ' · '.join(muscles[m] for m in item['muscles']['primary'])
+            cal = 'bodyweight' in item['suitableFor'] or bool(set(item['equipment']) & {'pull-up-bar','parallel-bars','parallettes'})
+            rows.append(dict(id=key, name=names[key], group=group, images=images,
+                             cal=cal, gym='gym' in item['suitableFor']))
         rows.sort(key=lambda r: (featured.index(r['id']) if r['id'] in featured else len(featured),r['name'].lower()))
         (folder/'index.json').write_text(json.dumps(rows,ensure_ascii=False), encoding='utf8')
-        print(len(rows), 'ejercicios',sum(r['cal'] for r in rows),'calistenia',sum(r['gym'] for r in rows),'con equipo')
