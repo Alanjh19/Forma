@@ -32,7 +32,7 @@ class _SessionState extends State<Session> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => Scaffold(
+          builder: (context) => Scaffold(
             appBar: AppBar(title: const Text('Resumen')),
             body: Center(
               child: Column(
