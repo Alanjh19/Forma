@@ -27,12 +27,14 @@ class _LibraryState extends State<Library> {
     body: FutureBuilder<List<Entry>>(
       future: data,
       builder: (context, snapshot) {
-        if (snapshot.hasError)
+        if (snapshot.hasError) {
           return const Center(
             child: Text('No se pudo abrir el catálogo local.'),
           );
-        if (!snapshot.hasData)
+        }
+        if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
+        }
         final items = snapshot.data!.where((e) {
           final matches = switch (filter) {
             'Gimnasio' => e.gym,

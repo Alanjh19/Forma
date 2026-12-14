@@ -42,6 +42,19 @@ void main() {
       'Historial',
     ]) {
       await t.tap(find.text(text));
+      if (text == "Elegir ejercicio") {
+        await t.pump();
+        for (
+          var i = 0;
+          i < 100 && find.text("Sentadilla").evaluate().isEmpty;
+          i++
+        ) {
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await t.pump(const Duration(milliseconds: 50));
+        }
+      }
       await t.pumpAndSettle();
     }
     expect(find.textContaining('Sentadilla · 1 rep.'), findsOneWidget);
