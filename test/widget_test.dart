@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart' show Icons, Size, SizedBox;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +10,14 @@ import 'package:forma/catalog/exercise.dart';
 import 'package:forma/training/counter.dart';
 import 'package:forma/history/store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+// The ambient waves and button lights loop continuously.
+Future<void> advance(WidgetTester t) async {
+  await t.pump();
+  for (int i = 0; i < 6; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
 
 void main() {
   test('Catálogo local y correspondencia con la cámara', () {
@@ -45,15 +55,19 @@ void main() {
     });
   }
   testWidgets('Serie manual e historial', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(393, 852);
+    addTearDown(t.view.reset);
     SharedPreferences.setMockInitialValues({});
     final store = Store(await SharedPreferences.getInstance());
     await t.pumpWidget(Forma(store));
     for (final text in [
-      'Elegir ejercicio',
+      'Explorar ejercicios uno por uno',
       'Sentadilla',
       'Empezar serie',
-      'Repetición',
-      'Finalizar y guardar',
+      'Añadir repetición',
+      'Registrar serie  1/1',
+      'Guardar entrenamiento',
       'Volver al inicio',
       'Historial',
     ]) {
@@ -64,8 +78,16 @@ void main() {
         await t.pump();
         expect(find.text('Final · 2/2'), findsOneWidget);
       }
-      await t.tap(find.text(text));
-      if (text == "Elegir ejercicio") {
+      if (text == 'Añadir repetición') {
+        await t.ensureVisible(find.byIcon(Icons.add));
+        await t.tap(find.byIcon(Icons.add));
+      } else {
+        expect(find.text(text), findsOneWidget, reason: text);
+        await t.ensureVisible(find.text(text));
+        await t.pump();
+        await t.tap(find.text(text));
+      }
+      if (text == "Explorar ejercicios uno por uno") {
         await t.pump();
         for (
           var i = 0;
@@ -78,8 +100,11 @@ void main() {
           await t.pump(const Duration(milliseconds: 50));
         }
       }
-      await t.pumpAndSettle();
+      await advance(t);
     }
-    expect(find.textContaining('Sentadilla · 1 rep.'), findsOneWidget);
+    await advance(t);
+    expect(store.sessions.single['exercises'].single['reps'], 1);
+    expect(find.textContaining('1 series · 1 rep.'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 }

@@ -1,3 +1,5 @@
+import '../ui/design.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -14,11 +16,19 @@ class Sequence extends StatefulWidget {
 class _SequenceState extends State<Sequence> {
   Timer? timer;
   int index = 0;
+  bool motionPreferenceRead = false;
   int get length => widget.entry.images.length;
   @override
   void initState() {
     super.initState();
-    if (length > 1) play();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (motionPreferenceRead) return;
+    motionPreferenceRead = true;
+    if (length > 1 && !MediaQuery.disableAnimationsOf(context)) play();
   }
 
   void play() {
@@ -63,10 +73,13 @@ class _SequenceState extends State<Sequence> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: ColoredBox(
-              color: const Color(0xff17181c),
+              color: Colors.black,
               child: SizedBox(
                 width: double.infinity,
-                height: MediaQuery.sizeOf(context).height * .43,
+                height: (MediaQuery.sizeOf(context).height * .43).clamp(
+                  220.0,
+                  480.0,
+                ),
                 child: InteractiveViewer(
                   panEnabled: length == 1,
                   scaleEnabled: length == 1,
@@ -82,8 +95,9 @@ class _SequenceState extends State<Sequence> {
           ),
         ),
         if (length > 1)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               IconButton(
                 tooltip: 'Anterior',
@@ -93,7 +107,13 @@ class _SequenceState extends State<Sequence> {
               IconButton.filled(
                 tooltip: timer == null ? 'Reproducir' : 'Pausar',
                 onPressed: () => setState(timer == null ? play : stop),
-                icon: Icon(timer == null ? Icons.play_arrow : Icons.pause),
+                icon: AnimatedSwitcher(
+                  duration: motion(context, 180),
+                  child: Icon(
+                    timer == null ? Icons.play_arrow : Icons.pause,
+                    key: ValueKey(timer == null),
+                  ),
+                ),
               ),
               IconButton(
                 tooltip: 'Siguiente',
